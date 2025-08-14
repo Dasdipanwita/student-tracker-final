@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="page-header">
+    <h1>Reports</h1>
+    <p class="subtitle">An overview of class performance.</p>
+</div>
+
+<div class="card">
+    <h2>Subject-wise Toppers</h2>
+    {% if not subjects %}
+        <p>No subjects yet.</p>
+    {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Topper</th>
+                    <th>Roll No.</th>
+                    <th>Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in subjects %}
+                {% set t = toppers[sub] %}
+                <tr>
+                    <td>{{ sub }}</td>
+                    {% if t %}
+                        <td>{{ t.name }}</td>
+                        <td>{{ t.roll_number }}</td>
+                        <td>{{ t.score }}</td>
+                    {% else %}
+                        <td colspan="3" style="text-align:center; color:#888;">No data available</td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Class Average per Subject</h2>
+    {% if not subjects %}
+        <p>No subjects yet.</p>
+    {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Average Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sub in subjects %}
+                <tr>
+                    <td>{{ sub }}</td>
+                    <td>{{ class_avg[sub] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>{{ student.name }} ({{ student.roll_number }})</h1>
+<p><strong>Average:</strong> {{ "%.2f"|format(student.average()) }}</p>
+
+<section class="card">
+  <h2>Add Grade</h2>
+  {% if current_user.is_authenticated %}
+  <form method="POST" action="{{ url_for('add_grade', student_id=student.id) }}" class="form-grid">
+    <label>
+      Subject
+      <select name="subject" required>
+        {% for sub in subjects %}
+          <option value="{{ sub }}">{{ sub }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      Score (0-100)
+      <input type="number" name="score" min="0" max="100" required>
+    </label>
+    <button type="submit">Add</button>
+  </form>
+  {% else %}
+  <p><em>Please <a href="{{ url_for('login') }}">log in</a> to add grades.</em></p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Grades</h2>
+  {% if not student.grades %}
+    <p>No grades yet. Add one above.</p>
+  {% else %}
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Subject</th>
+          <th>Score</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for g in student.grades %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ g.subject }}</td>
+            <td>{{ g.score }}</td>
+            <td class="actions">
+              {% if current_user.is_authenticated %}
+              <details>
+                <summary>Edit</summary>
+                <form method="POST" action="{{ url_for('edit_grade', grade_id=g.id) }}" class="form-inline">
+                  <select name="subject" required>
+                    {% for sub in subjects %}
+                      <option value="{{ sub }}" {% if sub == g.subject %}selected{% endif %}>{{ sub }}</option>
+                    {% endfor %}
+                  </select>
+                  <input type="number" name="score" min="0" max="100" value="{{ g.score }}" required>
+                  <button type="submit">Save</button>
+                </form>
+              </details>
+              <form method="POST" action="{{ url_for('delete_grade', grade_id=g.id) }}" onsubmit="return confirm('Delete this grade?');">
+                <button type="submit">Delete</button>
+              </form>
+              {% else %}-{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</section>
+{% endblock %}

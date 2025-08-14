@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>Add Student</h1>
+<section class="card">
+  <form method="POST" class="form-grid" style="max-width:480px">
+    <label>
+      Name
+      <input type="text" name="name" required>
+    </label>
+    <label>
+      Roll Number
+      <input type="text" name="roll_number" required>
+    </label>
+    <button type="submit">Add Student</button>
+  </form>
+</section>
+{% endblock %}
