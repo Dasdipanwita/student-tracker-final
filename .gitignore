@@ -1,0 +1,11 @@
+# Ignore the Python virtual environment
+.venv/
+
+# Ignore system files
+.DS_Store
+# Ignore Flask/SQLAlchemy instance folder and database
+/instance/
+*.db
+# Ignore pycache folder
+__pycache__/
+*.pyc
