@@ -1,104 +1,60 @@
 
-# Student Performance Tracker
+# Student Performance Tracker — Flask
 
-A simple Flask web app to add students, record subject-wise grades, view student details, compute averages, and see reports (subject-wise toppers and class averages).
+A minimal Flask web app to add students, set up courses, assign grades, and view reports (GPA per student and average points per course).
 
-## Features
-- Add students with **name** and **roll number** (uniqueness enforced).
-- Add grades (0–100) per subject for each student.
-- View per-student details + average.
-- **Reports** page with subject-wise **topper** and **class average**.
-- Uses **SQLite** via Flask-SQLAlchemy for persistence.
-- Ready for one-click deploy to **Heroku** (or any WSGI host).
+## Quick Start (Local)
 
-## Project Structure
-```
-student_tracker/
- ├── app.py
- ├── templates/
- │   ├── layout.html
- │   ├── index.html
- │   ├── student.html
- │   └── reports.html
- ├── static/
- │   └── style.css
- ├── requirements.txt
- ├── Procfile
- └── README.md
+```bash
+python -m venv .venv
+# Windows PowerShell
+.venv\Scripts\activate
+# macOS/Linux
+# source .venv/bin/activate
+
+pip install -r requirements.txt
+flask --app app.py init-db
+flask --app app.py run
 ```
 
-## Local Setup
+App runs at http://127.0.0.1:5000
 
-1. **Create and activate a virtual environment**
-   ```bash
-   python -m venv .venv
-   # Windows
-   .venv\Scripts\activate
-   # macOS/Linux
-   source .venv/bin/activate
-   ```
+## Deployment (Render / Any PaaS)
+- Ensure `Procfile` contains: `web: gunicorn app:app`
+- Build command: `pip install -r requirements.txt`
+- Start command: `gunicorn app:app`
+- (Optional) Set `SECRET_KEY` environment variable.
 
-2. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
+## How to Use
 
-3. **Run the app**
-   ```bash
-   flask --app app run
-   ```
-   - Open http://127.0.0.1:5000 in your browser.
+1. **Add Students**  
+   Go to **Students** → fill **Full Name**, **Roll** (required), **Class/Section**, **Email** → **Add Student**.  
+   Example: *Name:* Riya Sen, *Roll:* CSE-2025-034, *Class:* CSE 6th Sem, *Email:* riya@example.com.
 
-> The SQLite database (`students.db`) is created automatically on first run.
+2. **Add Courses**  
+   Go to **Courses** → set **Course Code**, **Course Name**, **Credits** → **Add Course**.  
+   Example: *Code:* CS601, *Name:* Machine Learning, *Credits:* 4.
 
-## Heroku Deployment (Quick Start)
+3. **Assign Grades**  
+   Go to **Grades** → choose a **Student** and a **Course**, then enter a **Grade** (A+, A, B+, B, C+, C, D, F).  
+   Re‑submitting updates the grade. You can also remove an enrollment.
 
-1. **Login & create app**
-   ```bash
-   heroku login
-   heroku create your-app-name
-   ```
+4. **View Reports**  
+   Go to **Reports** to see:  
+   - **Per‑Student GPA** (weighted by course credits).  
+   - **Per‑Course Average Points** (A+=10, A=9, B+=8, B=7, C+=6, C=5, D=4, F=0).
 
-2. **Push code**
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit"
-   heroku git:remote -a your-app-name
-   git push heroku main
-   # If your default branch is master:
-   git push heroku master
-   ```
+## Tech Notes
 
-3. **Set a secret key (recommended)**
-   ```bash
-   heroku config:set SECRET_KEY=$(python -c "import secrets; print(secrets.token_hex(16))")
-   ```
+- SQLite database file: `student_tracker.db` (auto‑created).  
+- SQLAlchemy models: `Student`, `Course`, `Enrollment` with unique `(student, course)` constraint.  
+- GPA is the weighted average of grade points by course credits, rounded to 2 decimals.
 
-4. **Open the app**
-   ```bash
-   heroku open
-   ```
+## Troubleshooting
 
-## Usage Tips
-- Add a few students from the Home page.
-- Click a student's name to open their page and add grades.
-- Visit the **Reports** page to view subject toppers and class averages.
-- Scores must be integers in [0, 100].
+- **Unique constraint errors** for Roll, Email, or Course Code → ensure values are unique.  
+- **Database reset (local)**: delete `student_tracker.db`, run `flask --app app.py init-db`.
 
-## Optional Enhancements
-- Edit/update grades.
-- Export CSV report for a class/subject.
-- Authentication for teacher logins.
-- Subject list normalization (dropdown instead of free text).
-- Pagination and search.
-
-
-## New Enhancements
-- **Authentication** (Flask-Login): default admin user `admin` / `admin` (change via `ADMIN_PASSWORD` env var).
-- **Protected actions**: adding/editing/deleting students or grades requires login.
-- **Edit grades** inline on the student page.
-- **Export CSV** of all grades at `/export/grades.csv`.
-- **Subject dropdowns** with predefined subjects.
-- **Search** students by name/roll with **pagination** (10 per page).
-
+## Links
+- Deployed App (as provided): https://student-tracker-final.onrender.com/
+- GitHub Repo (as provided): https://github.com/Dasdipanwita/student-tracker-final
